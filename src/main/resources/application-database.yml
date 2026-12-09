@@ -1,0 +1,14 @@
+# Activated through the profile groups defined in application.yml (dev and prod).
+# All values come from environment variables or from the git-ignored .env file in dev.
+spring:
+  datasource:
+    url: jdbc:postgresql://${AEGISFLOW_DB_HOST:localhost}:${AEGISFLOW_DB_PORT:5432}/${AEGISFLOW_DB_NAME}
+    username: ${AEGISFLOW_DB_APP_USER}
+    password: ${AEGISFLOW_DB_APP_PASSWORD}
+  flyway:
+    url: jdbc:postgresql://${AEGISFLOW_DB_HOST:localhost}:${AEGISFLOW_DB_PORT:5432}/${AEGISFLOW_DB_NAME}
+    user: ${AEGISFLOW_DB_OWNER_USER}
+    password: ${AEGISFLOW_DB_OWNER_PASSWORD}
+    placeholders:
+      # Lets migrations grant privileges to the runtime role without hardcoding its name.
+      app_role: ${AEGISFLOW_DB_APP_USER}

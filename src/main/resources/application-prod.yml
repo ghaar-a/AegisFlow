@@ -1,0 +1,16 @@
+# Production: machine-readable logs, no internal details in error responses, graceful shutdown.
+logging:
+  structured:
+    format:
+      console: ecs
+
+server:
+  shutdown: graceful
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s

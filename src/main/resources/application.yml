@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: aegisflow
+  profiles:
+    group:
+      dev:
+        - database
+      prod:
+        - database
+  jpa:
+    hibernate:
+      # The schema is owned by Flyway migrations; Hibernate only validates it.
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
