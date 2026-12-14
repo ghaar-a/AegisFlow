@@ -1,3 +1,4 @@
+
 name: aegisflow
 
 services:
@@ -14,10 +15,8 @@ services:
       AEGISFLOW_DB_APP_USER: ${AEGISFLOW_DB_APP_USER:?Set AEGISFLOW_DB_APP_USER in .env}
       AEGISFLOW_DB_APP_PASSWORD: ${AEGISFLOW_DB_APP_PASSWORD:?Set AEGISFLOW_DB_APP_PASSWORD in .env}
     ports:
-      # Bound to loopback only: the database is never exposed to the network.
       - "127.0.0.1:5432:5432"
     volumes:
-      # PostgreSQL 18+ images expect the volume at /var/lib/postgresql (PGDATA is /var/lib/postgresql/18/docker).
       - aegisflow-pgdata:/var/lib/postgresql
       - ./deploy/docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
@@ -26,5 +25,25 @@ services:
       timeout: 3s
       retries: 10
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: aegisflow-keycloak
+    restart: unless-stopped
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?Set KEYCLOAK_ADMIN_USERNAME in .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - aegisflow-keycloak-data:/opt/keycloak/data
+      - ./deploy/keycloak/import:/opt/keycloak/data/import:ro
+
 volumes:
   aegisflow-pgdata:
+  aegisflow-keycloak-data:

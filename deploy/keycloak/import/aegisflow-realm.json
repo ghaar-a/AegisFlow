@@ -1,0 +1,62 @@
+
+{
+  "realm": "aegisflow",
+  "enabled": true,
+  "displayName": "AegisFlow",
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Full administrative access"
+      },
+      {
+        "name": "SECURITY_ANALYST",
+        "description": "Security analysis and policy management"
+      },
+      {
+        "name": "DEVELOPER",
+        "description": "Application development and security remediation"
+      },
+      {
+        "name": "AUDITOR",
+        "description": "Read-only audit access"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "aegisflow-api",
+      "name": "AegisFlow API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8080"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "aegisflow-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "aegisflow-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

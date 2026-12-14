@@ -5,12 +5,15 @@ set -euo pipefail
 
 psql -v ON_ERROR_STOP=1 \
      --username "$POSTGRES_USER" \
-     --dbname "$POSTGRES_DB" \
-     -v db_name="$POSTGRES_DB" \
-     -v owner_user="$AEGISFLOW_DB_OWNER_USER" \
-     -v owner_password="$AEGISFLOW_DB_OWNER_PASSWORD" \
-     -v app_user="$AEGISFLOW_DB_APP_USER" \
-     -v app_password="$AEGISFLOW_DB_APP_PASSWORD" <<'EOSQL'
+     --dbname "$POSTGRES_DB" <<'EOSQL'
+-- Read credentials directly from the container environment.
+-- This avoids exposing database passwords as psql command-line arguments.
+\getenv db_name POSTGRES_DB
+\getenv owner_user AEGISFLOW_DB_OWNER_USER
+\getenv owner_password AEGISFLOW_DB_OWNER_PASSWORD
+\getenv app_user AEGISFLOW_DB_APP_USER
+\getenv app_password AEGISFLOW_DB_APP_PASSWORD
+
 -- Schema owner: used only by Flyway.
 CREATE ROLE :"owner_user" LOGIN PASSWORD :'owner_password'
     NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;

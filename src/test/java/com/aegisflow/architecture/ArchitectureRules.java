@@ -49,6 +49,7 @@ final class ArchitectureRules {
         rules.add(domainMustNotDependOnOuterLayers());
         rules.add(applicationMustNotDependOnAdaptersOrInfrastructure());
         rules.add(inboundAdaptersMustNotUseOutboundAdapters());
+        rules.addAll(apiMustNotDependOnModuleInternals());
         rules.addAll(modulesMustExposeOnlyTheirApi());
         rules.addAll(modulesMustOnlyDependOnAllowedModules());
         rules.add(modulesMustBeFreeOfCycles());
@@ -89,10 +90,32 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    List<ArchRule> modulesMustExposeOnlyTheirApi() {
+    List<ArchRule> apiMustNotDependOnModuleInternals() {
         List<ArchRule> rules = new ArrayList<>();
+
         for (String module : allowedDependencies.keySet()) {
             String modulePackage = modulePackage(module);
+
+            rules.add(noClasses()
+                    .that().resideInAPackage(modulePackage + ".api..")
+                    .should().dependOnClassesThat().resideInAnyPackage(
+                            modulePackage + ".domain..",
+                            modulePackage + ".application..",
+                            modulePackage + ".adapter..")
+                    .because("module '" + module
+                            + "' public api must not expose internal implementation types")
+                    .allowEmptyShould(true));
+        }
+
+        return List.copyOf(rules);
+    }
+
+    List<ArchRule> modulesMustExposeOnlyTheirApi() {
+        List<ArchRule> rules = new ArrayList<>();
+
+        for (String module : allowedDependencies.keySet()) {
+            String modulePackage = modulePackage(module);
+
             rules.add(noClasses()
                     .that().resideOutsideOfPackage(modulePackage + "..")
                     .should().dependOnClassesThat().resideInAnyPackage(
@@ -102,28 +125,34 @@ final class ArchitectureRules {
                     .because("module '" + module + "' may only be used by others through its api package")
                     .allowEmptyShould(true));
         }
-        return rules;
+
+        return List.copyOf(rules);
     }
 
     List<ArchRule> modulesMustOnlyDependOnAllowedModules() {
         List<ArchRule> rules = new ArrayList<>();
+
         for (Map.Entry<String, Set<String>> entry : allowedDependencies.entrySet()) {
             String module = entry.getKey();
+
             String[] forbiddenPackages = allowedDependencies.keySet().stream()
                     .filter(other -> !other.equals(module))
                     .filter(other -> !entry.getValue().contains(other))
                     .map(other -> modulePackage(other) + "..")
                     .toArray(String[]::new);
+
             if (forbiddenPackages.length == 0) {
                 continue;
             }
+
             rules.add(noClasses()
                     .that().resideInAPackage(modulePackage(module) + "..")
                     .should().dependOnClassesThat().resideInAnyPackage(forbiddenPackages)
                     .because("module '" + module + "' is only allowed to depend on " + entry.getValue())
                     .allowEmptyShould(true));
         }
-        return rules;
+
+        return List.copyOf(rules);
     }
 
     ArchRule modulesMustBeFreeOfCycles() {

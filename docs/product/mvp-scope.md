@@ -89,7 +89,7 @@ INDETERMINATE is never treated as PASS by any consumer, including the CI integra
 | Scope creep from the full roadmap | Vertical slice first; each phase has completion criteria |
 | Large SBOMs hurting memory and DB | Streaming parse, size limits, raw documents outside PostgreSQL later (S3) |
 | Historical decisions changing when external data changes | Store policy version, rule results and an enrichment snapshot per decision |
-| Third-party libraries not yet compatible with Spring Boot 4.2 | Verify compatibility before adopting; ADR for any fallback |
+| Third-party libraries not yet compatible with Spring Boot 4.2.0 | Verify compatibility before adopting; ADR for any fallback |
 | External data sources unavailable or stale | Track source and timestamp; unavailable source yields INDETERMINATE, never PASS |
 | Over-engineering (premature microservices, queues, caches) | Introduce complexity only with a measured need and an ADR |
 | Cloud cost (Phase 8) | Budget alerts, ephemeral demo environments |

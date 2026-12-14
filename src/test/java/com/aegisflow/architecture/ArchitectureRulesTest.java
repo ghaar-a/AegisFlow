@@ -57,7 +57,14 @@ class ArchitectureRulesTest {
 
     @Test
     void reportsInboundAdapterUsingOutboundAdapter() {
-        assertViolation(List.of(invalidRules.inboundAdaptersMustNotUseOutboundAdapters()), "InboundUsingOutbound");
+        assertViolation(
+                List.of(invalidRules.inboundAdaptersMustNotUseOutboundAdapters()),
+                "InboundUsingOutbound");
+    }
+
+    @Test
+    void reportsApiDependingOnItsOwnInternals() {
+        assertViolation(invalidRules.apiMustNotDependOnModuleInternals(), "AlphaApi");
     }
 
     @Test
@@ -79,8 +86,10 @@ class ArchitectureRulesTest {
         List<String> messages = rules.stream()
                 .map(ArchitectureRulesTest::violationMessage)
                 .toList();
+
         boolean detected = messages.stream().anyMatch(message -> message.contains(expectedClassName));
         String lineSeparator = System.lineSeparator();
+
         assertTrue(detected, () -> "expected a violation mentioning " + expectedClassName
                 + lineSeparator + describeFixture(expectedClassName)
                 + lineSeparator + "rule results (empty text means the rule passed, i.e. no violation found):"
@@ -98,18 +107,23 @@ class ArchitectureRulesTest {
 
     private static String describeFixture(String simpleName) {
         StringBuilder description = new StringBuilder();
+
         for (JavaClass javaClass : INVALID) {
             if (javaClass.getSimpleName().equals(simpleName)) {
                 description.append("fixture ").append(javaClass.getName())
-                        .append(" (package ").append(javaClass.getPackageName()).append(") dependencies as seen by ArchUnit:");
+                        .append(" (package ").append(javaClass.getPackageName())
+                        .append(") dependencies as seen by ArchUnit:");
+
                 javaClass.getDirectDependenciesFromSelf()
                         .forEach(dependency -> description.append(System.lineSeparator())
                                 .append("  - ").append(dependency.getDescription()));
             }
         }
+
         if (description.length() == 0) {
             return "fixture " + simpleName + " was NOT imported by ArchUnit";
         }
+
         return description.toString();
     }
 }

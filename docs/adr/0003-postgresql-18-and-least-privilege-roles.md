@@ -1,3 +1,4 @@
+
 # ADR 0003: PostgreSQL 18 and least-privilege database roles
 
 - **Status:** Accepted
@@ -19,10 +20,15 @@ from modification even if the application is compromised.
 - **Two roles:**
   - `aegisflow_owner` owns the database objects and is used only by Flyway.
   - `aegisflow_app` is used by the running application. It can connect and use
-    the schema, and nothing else by default.
+    the application schema, but cannot create or alter objects.
+- The application schema is `aegisflow`. The `public` schema is reserved for
+  Flyway metadata and administrative objects.
 - **No default privileges.** Every migration grants the runtime role exactly the
   privileges it needs, through the Flyway placeholder `app_role`. Tables that
   must be append-only (audit) receive no UPDATE or DELETE grant.
+- Primary keys use PostgreSQL `uuid`, with `uuidv7()` as the database default.
+  PostgreSQL 18 provides UUIDv7 generation natively; no UUID extension is
+  required.
 - Credentials come from environment variables. Locally they live in the
   git-ignored `.env` file; `.env.example` documents the keys.
 
@@ -31,7 +37,10 @@ from modification even if the application is compromised.
 - Init scripts run only on an empty data volume; changing roles requires
   `docker compose down -v` locally. In AWS, roles are provisioned by Terraform
   (Phase 8).
-- Migrations must include their grants; a table without grants is invisible
+- Migrations must include their grants; a table without grants is inaccessible
   to the application, which surfaces mistakes early.
-- Tests that depend on the role split must create the roles in their own
-  Testcontainers setup (planned for the first migration cycle).
+- The initial migration creates the `aegisflow` schema and grants only USAGE
+  to the runtime role. Future migrations grant table and sequence privileges
+  individually.
+- Tests that depend on the role split create the roles in their own
+  PostgreSQL 18 Testcontainers instance.

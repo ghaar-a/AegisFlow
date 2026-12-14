@@ -1,4 +1,6 @@
-# Production: machine-readable logs, no internal details in error responses, graceful shutdown.
+
+# Production: machine-readable logs, no internal details in error responses,
+# graceful shutdown and explicitly configured identity provider.
 logging:
   structured:
     format:
@@ -14,3 +16,17 @@ server:
 spring:
   lifecycle:
     timeout-per-shutdown-phase: 30s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AEGISFLOW_OIDC_ISSUER_URI}
+          jwk-set-uri: ${AEGISFLOW_OIDC_JWK_SET_URI}
+          audiences:
+            - ${AEGISFLOW_OIDC_AUDIENCE}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

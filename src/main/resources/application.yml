@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: aegisflow
@@ -12,8 +13,23 @@ spring:
       # The schema is owned by Flyway migrations; Hibernate only validates it.
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        default_schema: aegisflow
   flyway:
     enabled: true
+    placeholders:
+      # dev/prod override this with AEGISFLOW_DB_APP_USER.
+      # Tests use the role created by the Testcontainers init script.
+      app_role: ${AEGISFLOW_DB_APP_USER:aegisflow_app}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AEGISFLOW_OIDC_ISSUER_URI:http://localhost:8081/realms/aegisflow}
+          jwk-set-uri: ${AEGISFLOW_OIDC_JWK_SET_URI:http://localhost:8081/realms/aegisflow/protocol/openid-connect/certs}
+          audiences:
+            - ${AEGISFLOW_OIDC_AUDIENCE:aegisflow-api}
 
 management:
   endpoints:

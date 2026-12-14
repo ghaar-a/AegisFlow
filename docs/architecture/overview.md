@@ -1,7 +1,8 @@
+
 # AegisFlow — Architecture Overview
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-11-23
+- **Last updated:** 2026-12-10
 
 ## 1. Style
 
@@ -43,8 +44,21 @@ Additional rules:
 4. `identity` is cross-cutting: modules receive the caller identity through an abstraction, never through framework classes in the domain.
 5. A `domain` package must not depend on Spring, Spring Data, JPA/Hibernate, web or third-party tool classes.
 6. External tool formats (Trivy, SARIF, ...) never leak beyond their adapter.
+7. Application-wide HTTP concerns that do not belong to a specific business module are implemented as inbound adapters under `com.aegisflow.adapter.in.web`. These adapters must not access module internals directly.
 
 ## 4. Package convention
+
+Application-wide inbound adapters:
+
+```text
+com.aegisflow
+└── adapter/
+    └── in/
+        └── web/
+            └── error/       global HTTP exception handling
+```
+
+Business modules:
 
 ```text
 com.aegisflow.<module>

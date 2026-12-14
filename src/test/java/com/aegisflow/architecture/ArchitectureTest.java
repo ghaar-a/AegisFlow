@@ -55,6 +55,11 @@ class ArchitectureTest {
     }
 
     @Test
+    void apiMustNotDependOnModuleInternals() {
+        RULES.apiMustNotDependOnModuleInternals().forEach(rule -> rule.check(PRODUCTION_CLASSES));
+    }
+
+    @Test
     void modulesMustExposeOnlyTheirApi() {
         RULES.modulesMustExposeOnlyTheirApi().forEach(rule -> rule.check(PRODUCTION_CLASSES));
     }
