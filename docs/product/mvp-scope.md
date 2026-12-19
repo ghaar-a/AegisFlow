@@ -1,7 +1,7 @@
 # AegisFlow — MVP Scope
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-11-23
+- **Last updated:** 2026-12-18
 
 ## 1. Problem
 
@@ -21,7 +21,7 @@ Deliver one thin, end-to-end vertical slice for a Java application:
 
 | # | Capability | Notes |
 |---|---|---|
-| 1 | Identity and access | OIDC/JWT resource server, RBAC (ADMIN, SECURITY_ANALYST, DEVELOPER, AUDITOR), CI credentials scoped per application |
+| 1 | Human identity and access | OIDC/JWT resource server through Keycloak, with RBAC (ADMIN, SECURITY_ANALYST, DEVELOPER, AUDITOR). CI workload identity and per-application authorization are delivered by later roadmap items. |
 | 2 | Portfolio | Applications, versions, artifacts |
 | 3 | SBOM management | CycloneDX JSON import, validation, components, PURLs, idempotent import. Supported spec versions confirmed against the official spec in Phase 2 |
 | 4 | Findings ingestion | Internal normalized model + Trivy adapter first. A second adapter follows right after the MVP slice to prove the adapter port |
@@ -34,6 +34,8 @@ Deliver one thin, end-to-end vertical slice for a Java application:
 
 ## 4. Out of scope (planned later, not forgotten)
 
+- CI workload identity through GitHub OIDC, including repository binding and custom audience (Roadmap 2.1).
+- Per-application authorization and cross-application isolation (Roadmap 2.2 and 2.3).
 - Exception management (Phase 5, right after the gate).
 - Semgrep, Checkov, Gitleaks, SARIF and OSV adapters (one adapter at a time, post-MVP).
 - NVD integration, dashboard UI.
@@ -79,7 +81,7 @@ INDETERMINATE is never treated as PASS by any consumer, including the CI integra
 6. A decision made under policy v1 remains explainable after policy v2 is published.
 7. Importing the same SBOM twice creates no duplicate or inconsistent records.
 8. A malformed or oversized upload is rejected safely.
-9. A request without a valid token, or with a token scoped to another application, is rejected.
+9. A request without a valid human OIDC token, with an expired token, wrong issuer or wrong API audience, is rejected.
 10. A GitHub Actions workflow fails the job on BLOCK and INDETERMINATE.
 
 ## 8. Main technical risks
@@ -112,7 +114,7 @@ INDETERMINATE is never treated as PASS by any consumer, including the CI integra
 | F1-04 | Global error handling (RFC 9457 Problem Details) + validation | Error contract covered by API tests |
 | F1-05 | First Flyway migration + integration test base | Migration applied in Testcontainers, schema validated |
 | F1-06 | OpenAPI documentation | Swagger UI available (library compatibility verified first) |
-| F1-07 | JWT resource server + RBAC (Keycloak realm for local dev) | Authn/authz tests pass for all four roles |
+| F1-07 | Human OIDC/JWT resource server + RBAC (Keycloak realm for local dev) | Spring Boot auto-configured decoder tests validate signature, exact issuer and API audience; timestamp validator tests cover expired and not-yet-valid tokens; role mapping and protected test-fixture authorization tests pass for all four roles; real Keycloak token integration tests execute successfully with a token from the local realm |
 | F1-08 | Actuator hardening (health, probes) | Only intended endpoints exposed |
 | F1-09 | GitHub Actions CI on pull requests | Build and tests run on every PR |
 | F1-10 | Branch protection + PR template | Direct pushes to main blocked |

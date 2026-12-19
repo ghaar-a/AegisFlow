@@ -35,7 +35,8 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:8080/*"
+        "http://localhost:8080/*",
+        "http://localhost:8765/callback"
       ],
       "webOrigins": [
         "http://localhost:8080"
