@@ -51,3 +51,6 @@ application-local.properties
 *.tfvars
 !*.tfvars.example
 crash.log
+
+### Local development helpers and generated files ###
+docs/local/

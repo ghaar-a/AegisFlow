@@ -1,18 +1,16 @@
-
 package com.aegisflow.adapter.in.web.config;
 
 import com.aegisflow.adapter.in.web.security.RealmRolesConverter;
 import com.aegisflow.adapter.in.web.security.SecurityProblemHandler;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
-
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration(proxyBeanMethods = false)
@@ -30,7 +28,6 @@ public class SecurityConfiguration {
 
         JwtAuthenticationConverter converter =
                 new JwtAuthenticationConverter();
-
         converter.setJwtGrantedAuthoritiesConverter(realmRolesConverter);
 
         return converter;
@@ -67,6 +64,15 @@ public class SecurityConfiguration {
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml"
                         ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/actuator/health",
+                                "/actuator/health/liveness",
+                                "/actuator/health/readiness",
+                                "/actuator/info"
+                        ).permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

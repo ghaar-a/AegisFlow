@@ -1,8 +1,7 @@
-
 # AegisFlow — Testing Strategy
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-12-18
+- **Last updated:** 2026-12-20
 
 ## Principles
 
@@ -43,9 +42,76 @@ newer edition exists before Phase 10) and map to the threat model.
 | Workload authentication | CI token with foreign audience, repository ID or ref is rejected | T-02, T-03 |
 | Broken function level authorization | Each role against each protected test-fixture endpoint; repeat against real business endpoints as they are implemented | T-20, T-23, T-24 |
 | Unrestricted resource consumption | Oversized and deeply nested uploads, page-size caps, rate limits | T-15, T-16, T-18, T-19 |
-| Security misconfiguration | Only health and info exposed; no stack traces in errors | T-11, T-14 |
+| Security misconfiguration | Only health, liveness/readiness probes and info are public; other Actuator endpoints are not exposed; no stack traces in errors | T-11, T-14 |
 | Unsafe consumption of APIs | Malformed or hostile feed responses yield INDETERMINATE | T-07, T-17 |
 | Injection and parsing | XML and serialized objects rejected; malformed JSON handled safely | T-05, T-21 |
+
+### Actuator exposure and security integration tests
+
+`ActuatorSecurityIntegrationTest` exercises the application's actual Spring Security
+filter chain using the existing Testcontainers PostgreSQL configuration.
+
+The public HTTP allowlist is intentionally restricted to exact `GET` paths:
+
+- `/actuator/health`
+- `/actuator/health/liveness`
+- `/actuator/health/readiness`
+- `/actuator/info`
+
+The integration tests verify:
+
+1. **Public health**
+  - An anonymous `GET /actuator/health` returns HTTP 200.
+  - The payload contains the overall `status`.
+  - The payload does not contain `components` or `details`.
+
+2. **Public probes**
+- Anonymous requests to `/actuator/health/liveness` and
+     `/actuator/health/readiness` return HTTP 200.
+- The response exposes the probe status without component details.
+
+3. **Public information endpoint**
+- Anonymous `GET /actuator/info` returns HTTP 200.
+  - The endpoint must not be populated with secrets or environment configuration.
+
+4. **Health component subpaths**
+- Anonymous access to `/actuator/health/db` returns HTTP 401.
+  - An authenticated request returns HTTP 404 because health component
+     information is hidden by `management.endpoint.health.show-details: never`.
+- Health component details are not exposed to authenticated or anonymous users.
+
+5. **Non-exposed Actuator endpoints**
+- Anonymous requests to `/actuator/env`, `/actuator/beans`,
+     `/actuator/metrics`, `/actuator/configprops`, `/actuator/flyway`,
+     `/actuator/loggers` and `/actuator/heapdump` return HTTP 401 through
+     the application's existing authentication entry point.
+- The same requests with a valid test JWT return HTTP 404 because these
+     endpoints are not exposed over HTTP.
+
+6. **Discovery page**
+- Anonymous access to `/actuator` returns HTTP 401.
+  - The endpoint discovery page is not part of the public allowlist.
+
+7. **Application security regression**
+- An application route outside the allowlist still requires authentication.
+  - An authenticated request can reach the test fixture route.
+
+These tests distinguish endpoint exposure from authentication:
+an anonymous request to an unexposed path is intercepted by the security
+filter chain and receives 401; after successful authentication, the same
+unexposed path returns 404.
+
+The health component subpath is tested separately because Spring Boot supports
+retrieving an individual health component through `/actuator/health/{component}`.
+It must not become public merely because the top-level health endpoint is
+publicly accessible.
+
+The configuration uses the default management base path `/actuator`.
+If the base path or endpoint path mappings change, update the security allowlist
+and these tests in the same change.
+
+The F1-08 integration tests executed successfully:
+14 tests, 0 skipped, 0 failures and 0 errors.
 
 ### JWT validation test layers
 
@@ -89,12 +155,13 @@ JWT tests use separate layers so that each test proves the intended security pro
    - These are validator-level tests, not substitutes for a real signed expired-token
      decoder integration test.
 
+
 The ordinary test suite must cover the local decoder configuration and deterministic
 timestamp validation without depending on a live identity provider. Real Keycloak tests
 are an additional integration layer. They must be executed with a fresh token before
 claiming that the local Keycloak flow has been verified end to end.
 
-### Current security test evidence — 2026-12-18
+### Latest security test evidence before F1-08 — 2026-12-18
 
 The focused security test results, including the successful real Keycloak run, were:
 
@@ -130,7 +197,7 @@ claims before writing the token file. That preliminary claim inspection is not
 cryptographic signature verification; signature verification was performed by
 Spring Security in the application integration tests.
 
-### Complete test suite evidence — 2026-12-18
+### Complete test suite evidence before F1-08 — 2026-12-18
 
 The complete clean test suite was executed with a fresh token from the local Keycloak
 realm, supplied through `AEGISFLOW_TEST_JWT_FILE`:
@@ -158,6 +225,55 @@ and database migration integration.
 These results establish successful local Keycloak interoperability for the tested
 authentication and authorization scenarios. They do not establish MFA enforcement
 or final authorization rules for production business endpoints.
+
+### F1-08 Actuator hardening evidence — 2026-12-20
+
+The focused Actuator integration suite was executed with:
+
+`./gradlew --no-daemon test --tests 'com.aegisflow.ActuatorSecurityIntegrationTest'`
+
+The reported Gradle XML results were:
+
+| Metric | Result |
+|---|---:|
+| Total tests | 14 |
+| Executed tests | 14 |
+| Skipped tests | 0 |
+| Failures | 0 |
+| Errors | 0 |
+
+The complete clean test suite was subsequently executed with a fresh access token
+from the local Keycloak realm, supplied through `AEGISFLOW_TEST_JWT_FILE`:
+
+`AEGISFLOW_TEST_JWT_FILE=<token-file> ./gradlew --no-daemon clean test`
+
+The aggregated Gradle XML results were:
+
+| Metric | Result |
+|---|---:|
+| Total tests | 91 |
+| Executed tests | 91 |
+| Skipped tests | 0 |
+| Failures | 0 |
+| Errors | 0 |
+
+All 91 tests passed, including the real Keycloak integration tests and the
+Actuator security integration tests.
+
+The F1-08 evidence establishes that:
+
+- Only the exact configured health, liveness, readiness and info GET paths are public.
+- Health component subpaths are not publicly accessible.
+- Health component details remain hidden, including for authenticated users.
+- Non-exposed Actuator endpoints remain unavailable over HTTP.
+- Other application routes continue to require authentication.
+- The existing security filter chain continues to enforce the configured behavior.
+
+`git diff --check` also completed successfully during the validation cycle.
+
+These results establish the tested local Actuator hardening behavior. They do not
+establish protection against every possible infrastructure compromise or
+misconfiguration outside the application.
 
 ## Decision engine tests
 

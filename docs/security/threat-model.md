@@ -2,7 +2,7 @@
 # AegisFlow — Threat Model (STRIDE)
 
 - **Status:** Draft v0.1, to be reviewed at the end of every phase
-- **Last updated:** 2026-12-18
+- **Last updated:** 2026-12-20
 - **Scope:** the AegisFlow application, its database and its integrations.
   This is a design-level analysis, not evidence of compliance with any standard.
 
@@ -69,7 +69,7 @@ is considered done.
 | T-11 | Information disclosure | Stack traces or internals in error responses | RFC 9457 Problem Details with sanitized messages; no stack traces in prod | built: F1-04 | `SecurityProblemHandlerTest` verifies sanitized 401/403 Problem Details responses, headers and absence of exception details; global error contract tests |
 | T-12 | Information disclosure | Secrets or tokens in logs and traces | Logging rules, no token or secret logging, redaction tests | planned: Phase 1 and 7 | Log capture test |
 | T-13 | Information disclosure | SBOM contents leak internal package names | Scoped access, encryption at rest, private storage | planned: Phase 2, 8 | Authorization tests, infrastructure scan |
-| T-14 | Information disclosure | Actuator endpoints expose internals | Expose only health and info; authenticated by default | planned: F1-08 | Access-denied tests |
+| T-14 | Information disclosure | Actuator endpoints expose internals | Expose only health and info; restrict public access to exact GET paths; hide health component details | built: F1-08 | `ActuatorSecurityIntegrationTest` verifies public health/probes/info, hidden health components, authentication requirements and 404 responses for non-exposed endpoints. |
 | T-15 | Denial of service | Oversized, deeply nested or compressed uploads | Size, time and depth limits; streaming parse; reject archives | planned: roadmap 3.1 | Oversized and nested input tests |
 | T-16 | Denial of service | Unbounded queries or pagination | Mandatory pagination with a maximum page size; indexes for use cases | planned: Phase 2 | Pagination tests |
 | T-17 | Denial of service | External feed outage or slowness stalls evaluations | Timeouts, cached snapshot within TTL, then INDETERMINATE; circuit breaker later | planned: Phase 4, 6 | Failure-injection tests |
