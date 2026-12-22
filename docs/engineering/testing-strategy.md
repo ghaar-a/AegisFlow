@@ -355,10 +355,31 @@ The GitHub Actions run for the updated workflow is:
 
 The run completed successfully for commit `ec0fdf0`.
 
-The available run evidence confirms successful job completion. The exact remote
-test totals and skipped-test count have not been recorded here because the XML
-reports from that hosted run have not yet been inspected. Do not substitute local
-test counts for remote CI results.
+The GitHub Actions run for the final F1-09 documentation commit is:
+
+[Run 50857173729](https://github.com/ghaar-a/AegisFlow/actions/runs/50857173729)
+
+The run completed successfully for commit `848695e594e2fd7f83a39d3883f437beb7a09061`.
+Its `aegisflow-test-reports` artifact was downloaded and all 14 JUnit XML
+reports were extracted and aggregated.
+
+The hosted CI results were:
+
+| Metric | Result |
+|---|---:|
+| Total tests | 91 |
+| Executed tests | 86 |
+| Skipped tests | 5 |
+| Failures | 0 |
+| Errors | 0 |
+| JUnit XML reports | 14 |
+
+All five skipped tests belong to `KeycloakJwtDecoderIntegrationTest`.
+They require a real token supplied through `AEGISFLOW_TEST_JWT_FILE`, which is
+not configured in the hosted CI environment. These tests were therefore not
+executed by this workflow run. Their successful execution is established by
+the separate local Keycloak integration run documented in the JWT validation
+test evidence.
 
 A separate local execution without a Keycloak token was completed using:
 
@@ -376,14 +397,36 @@ The aggregated local Gradle XML results were:
 
 The five skipped tests are conditional real Keycloak integration tests. This local
 run validates the ordinary suite without a token; it does not replace the earlier
-91-test local run in which all five Keycloak tests executed successfully, and it
-does not establish the exact test totals of the hosted GitHub Actions run.
+91-test local run in which all five Keycloak tests executed successfully. The
+hosted GitHub Actions test totals are documented separately in the F1-09 execution
+evidence above, based on all 14 downloaded JUnit XML reports.
 
 F1-09 establishes automated build and test execution for pull requests targeting
-`main` and pushes to `main`. It does not establish branch protection, mandatory
-status-check enforcement, SAST, SCA, Dependabot configuration or workload identity.
-Branch protection and the PR template remain in F1-10; broader supply-chain
-security checks remain separate roadmap work.
+`main` and pushes to `main`. F1-10 adds branch protection and a pull request
+template. SAST, SCA, Dependabot configuration and workload identity remain
+separate roadmap work.
+
+## F1-10 branch protection and pull request template
+
+The repository has an active GitHub ruleset named `protect-main`, targeting
+the `main` branch. Its configured protections require pull requests and the
+successful `Build and test` status check. The ruleset also blocks force pushes
+and branch deletion for actors without bypass permission.
+
+The ruleset bypass list explicitly includes repository administrator roles.
+Repository administrators can therefore bypass these protections; this is an
+intentional administrative exception, not an absolute restriction.
+
+The repository pull request template is located at
+`.github/pull_request_template.md`. It prompts contributors to document the
+change type, automated validation, security review, architecture and
+compatibility impact, documentation, and operational considerations.
+
+The local template validation confirmed that the file is non-empty, has a
+final newline, contains the required sections, and has no trailing whitespace.
+The active ruleset configuration was confirmed by the repository administrator.
+The ruleset configuration and template are separate controls: the template
+guides review, while GitHub enforces the configured branch rules.
 
 ## Decision engine tests
 

@@ -8,8 +8,17 @@
 
 - Trunk-based: `main` is always releasable; work happens in short-lived branches
   named `<type>/<short-description>` (for example `feat/sbom-import`).
-- Pull requests are small and reviewed; CI must be green; branch protection blocks
-  direct pushes to `main`.
+- Changes are submitted through pull requests; direct pushes to `main` are
+  blocked by the active GitHub `protect-main` ruleset.
+- The `protect-main` ruleset targets `main`, requires a pull request and the
+  successful `Build and test` status check, and blocks force pushes and branch
+  deletion for actors without bypass permission.
+- Repository administrators are explicitly included in the ruleset bypass list.
+  Administrative bypass is an intentional exception and must not be interpreted
+  as enforcement against repository administrators.
+- Pull requests use `.github/pull_request_template.md` to record change type,
+  validation, security review, architecture and compatibility, documentation,
+  and operational impact.
 - Commits follow Conventional Commits in English: `feat`, `fix`, `docs`, `test`,
   `refactor`, `build`, `ci`, `chore`, `perf`. Optional scope is the module name
   (`feat(portfolio): ...`). Subject in the imperative, at most 72 characters.
