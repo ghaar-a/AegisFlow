@@ -1,7 +1,7 @@
 # AegisFlow — MVP Scope
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-12-18
+- **Last updated:** 2026-12-21
 
 ## 1. Problem
 
@@ -116,5 +116,5 @@ INDETERMINATE is never treated as PASS by any consumer, including the CI integra
 | F1-06 | OpenAPI documentation | Swagger UI available (library compatibility verified first) |
 | F1-07 | Human OIDC/JWT resource server + RBAC (Keycloak realm for local dev) | Spring Boot auto-configured decoder tests validate signature, exact issuer and API audience; timestamp validator tests cover expired and not-yet-valid tokens; role mapping and protected test-fixture authorization tests pass for all four roles; real Keycloak token integration tests execute successfully with a token from the local realm |
 | F1-08 | Actuator hardening (health, probes) | Only intended endpoints exposed |
-| F1-09 | GitHub Actions CI on pull requests | Build and tests run on every PR |
+| F1-09 | GitHub Actions CI on pull requests | GitHub Actions runs `./gradlew --no-daemon clean test` on pull requests targeting `main` and pushes to `main`; a successful pull-request CI run is verified |
 | F1-10 | Branch protection + PR template | Direct pushes to main blocked |

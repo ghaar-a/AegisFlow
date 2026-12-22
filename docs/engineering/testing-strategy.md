@@ -1,7 +1,7 @@
 # AegisFlow — Testing Strategy
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-12-20
+- **Last updated:** 2026-12-21
 
 ## Principles
 
@@ -155,7 +155,6 @@ JWT tests use separate layers so that each test proves the intended security pro
    - These are validator-level tests, not substitutes for a real signed expired-token
      decoder integration test.
 
-
 The ordinary test suite must cover the local decoder configuration and deterministic
 timestamp validation without depending on a live identity provider. Real Keycloak tests
 are an additional integration layer. They must be executed with a fresh token before
@@ -274,6 +273,117 @@ The F1-08 evidence establishes that:
 These results establish the tested local Actuator hardening behavior. They do not
 establish protection against every possible infrastructure compromise or
 misconfiguration outside the application.
+
+## Continuous integration — F1-09
+
+The GitHub Actions workflow is defined at `.github/workflows/ci.yml`.
+
+### Triggers and execution environment
+
+The workflow runs on:
+
+- Pull requests targeting `main`.
+- Pushes to `main`.
+
+The `build-and-test` job runs on GitHub-hosted `ubuntu-latest` and has a
+20-minute timeout. It configures:
+
+- Eclipse Temurin Java 25 through `actions/setup-java@v5`.
+- Gradle through `gradle/actions/setup-gradle@v6`, using the basic cache provider.
+- The repository's Gradle Wrapper as the build entry point.
+
+The workflow prints the Java and Gradle versions before executing the test suite.
+
+### Build and test command
+
+The required CI command is:
+
+`./gradlew --no-daemon clean test`
+
+This performs a clean Gradle test run. The GitHub-hosted Ubuntu runner provides
+Docker for the PostgreSQL 18 Testcontainers integration tests.
+
+### Permissions, concurrency and reports
+
+The workflow declares only `contents: read` repository permission.
+
+Runs are grouped by workflow and Git reference. A newer run for the same group
+cancels an in-progress superseded run.
+
+The workflow includes a report-upload step that runs even when earlier steps
+fail:
+
+- `build/reports/tests/test/`
+- `build/test-results/test/`
+
+The artifact is named `aegisflow-test-reports` and has a configured retention
+period of seven days. Missing report files produce a warning rather than failing
+the artifact-upload step.
+
+### Conditional Keycloak integration tests in hosted CI
+
+The workflow does not configure `AEGISFLOW_TEST_JWT_FILE` or obtain a token from
+the local Keycloak realm.
+
+Consequently, the five real Keycloak integration tests guarded by that environment
+variable are expected to be skipped in this hosted workflow unless a future CI
+change provides the required token.
+
+This does not prevent the ordinary suite from exercising the local JWKS decoder
+configuration, deterministic timestamp validation, authorization tests and other
+tests that do not require a live Keycloak token.
+
+A successful CI job must not be interpreted as proof that conditional Keycloak
+tests executed. The test reports must be inspected to distinguish executed tests
+from skipped tests. End-to-end Keycloak evidence continues to require a separate
+run with a fresh token, as described in the JWT validation test layers.
+
+### F1-09 execution evidence — 2026-12-21
+
+The workflow was introduced and updated on branch `ci/github-actions`:
+
+| Commit | Change |
+|---|---|
+| `840e30d` | Add GitHub Actions build and test workflow |
+| `ec0fdf0` | Update artifact upload action to v7 |
+
+The pull request is [PR #1](https://github.com/ghaar-a/AegisFlow/pull/1).
+
+The GitHub Actions run for the updated workflow is:
+
+[Run 50810721927](https://github.com/ghaar-a/AegisFlow/actions/runs/50810721927)
+
+The run completed successfully for commit `ec0fdf0`.
+
+The available run evidence confirms successful job completion. The exact remote
+test totals and skipped-test count have not been recorded here because the XML
+reports from that hosted run have not yet been inspected. Do not substitute local
+test counts for remote CI results.
+
+A separate local execution without a Keycloak token was completed using:
+
+`env -u AEGISFLOW_TEST_JWT_FILE ./gradlew --no-daemon clean test`
+
+The aggregated local Gradle XML results were:
+
+| Metric | Result |
+|---|---:|
+| Total tests | 91 |
+| Executed tests | 86 |
+| Skipped tests | 5 |
+| Failures | 0 |
+| Errors | 0 |
+
+The five skipped tests are conditional real Keycloak integration tests. This local
+run validates the ordinary suite without a token; it does not replace the earlier
+91-test local run in which all five Keycloak tests executed successfully, and it
+does not establish the exact test totals of the hosted GitHub Actions run.
+
+F1-09 establishes automated build and test execution for pull requests targeting
+`main` and pushes to `main`. It does not establish branch protection, mandatory
+status-check enforcement, SAST, SCA, Dependabot configuration or workload identity.
+Branch protection and the PR template remain in F1-10; broader supply-chain
+security checks remain separate roadmap work.
 
 ## Decision engine tests
 
