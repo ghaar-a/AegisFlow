@@ -1,7 +1,7 @@
 # AegisFlow — Testing Strategy
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-23
 
 ## Principles
 
@@ -401,10 +401,7 @@ run validates the ordinary suite without a token; it does not replace the earlie
 hosted GitHub Actions test totals are documented separately in the F1-09 execution
 evidence above, based on all 14 downloaded JUnit XML reports.
 
-F1-09 establishes automated build and test execution for pull requests targeting
-`main` and pushes to `main`. F1-10 adds branch protection and a pull request
-template. SAST, SCA, Dependabot configuration and workload identity remain
-separate roadmap work.
+F1-09 establishes automated build and test execution for pull requests targeting `main` and pushes to `main`. F1-10 adds branch protection and a pull request template. Roadmap item 1.3 introduces CodeQL SAST, GitHub Dependency Review, Gradle dependency graph submission and weekly Dependabot updates. Effective merge enforcement remains dependent on the GitHub repository settings and successful hosted workflow runs. Workload identity remains separate roadmap work.
 
 ## F1-10 branch protection and pull request template
 
@@ -427,6 +424,51 @@ final newline, contains the required sections, and has no trailing whitespace.
 The active ruleset configuration was confirmed by the repository administrator.
 The ruleset configuration and template are separate controls: the template
 guides review, while GitHub enforces the configured branch rules.
+
+## Supply-chain security checks — roadmap 1.3
+
+### CodeQL — SAST
+
+- Runs on pull requests targeting `main`, pushes to `main`, and a weekly schedule.
+- Uses the `security-extended` query suite for Java/Kotlin.
+- Uses manual Gradle build mode and compiles application and test sources with
+  `./gradlew --no-daemon classes testClasses`.
+- Publishes CodeQL code-scanning results to GitHub.
+- The workflow reporting findings does not, by itself, establish a merge gate.
+  The repository ruleset must require CodeQL code-scanning results with the
+  agreed severity threshold (`Critical`).
+
+### Dependency Review — SCA
+
+- Runs on pull requests targeting `main`.
+- Fails when a dependency introduced by the pull request has a `Critical`
+  vulnerability.
+- Evaluates `runtime`, `development`, and `unknown` dependency scopes.
+- Vulnerability checking is enabled; license checking remains disabled because
+  the repository does not yet define a license policy.
+- `warn-only` is disabled.
+- This check reviews dependency changes introduced by a pull request. It does
+  not replace repository-wide dependency graph monitoring or existing
+  Dependabot alerts.
+
+### Gradle dependency graph and Dependabot
+
+- Gradle dependency submission runs on pushes to `main` and manual dispatch.
+- The job receives `contents: write` only for dependency graph submission.
+- It deliberately does not execute on pull requests, avoiding a
+  write-capable token while processing untrusted pull-request build logic.
+- Dependabot checks Gradle dependencies and GitHub Actions weekly.
+
+### Action integrity and merge enforcement
+
+- All third-party GitHub Actions are pinned to full commit SHAs, with release
+  version comments. Dependabot tracks GitHub Actions updates.
+- The existing `Build and test` required check remains in place.
+- The ruleset must additionally require the actual Dependency Review check
+  name shown by GitHub and CodeQL code-scanning results at `Critical`.
+- Roadmap item 1.3 is not complete until the dependency graph has been
+  submitted, CodeQL results are visible, Dependency Review has run on a
+  subsequent pull request, and the required GitHub security gates are active.
 
 ## Decision engine tests
 

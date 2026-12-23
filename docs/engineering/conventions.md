@@ -2,7 +2,7 @@
 # AegisFlow — Engineering Conventions
 
 - **Status:** Draft v0.1
-- **Last updated:** 2026-12-10
+- **Last updated:** 2026-12-23
 
 ## Git workflow
 
@@ -23,6 +23,9 @@
   `refactor`, `build`, `ci`, `chore`, `perf`. Optional scope is the module name
   (`feat(portfolio): ...`). Subject in the imperative, at most 72 characters.
 - A commit closes a validated, coherent cycle; it is not made per edit.
+- Every GitHub Actions reference declared with `uses:` must be pinned to
+  its full 40-character commit SHA and retain a comment identifying the
+  corresponding release version. Dependabot must track GitHub Actions updates.
 - Versioning is SemVer; `0.x` until the MVP is complete. Releases are tags `vX.Y.Z`.
 - A decision that changes architecture or technology gets an ADR in `docs/adr/`.
 

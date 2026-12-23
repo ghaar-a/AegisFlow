@@ -2,7 +2,7 @@
 # AegisFlow — Threat Model (STRIDE)
 
 - **Status:** Draft v0.1, to be reviewed at the end of every phase
-- **Last updated:** 2026-12-20
+- **Last updated:** 2026-12-23
 - **Scope:** the AegisFlow application, its database and its integrations.
   This is a design-level analysis, not evidence of compliance with any standard.
 
@@ -80,8 +80,8 @@ is considered done.
 | T-22 | Elevation of privilege | Uploaded content executed by the server | Uploads are data only; never executed or interpreted as code | built (design rule) | Architecture review, upload tests |
 | T-23 | Elevation of privilege | Unauthorized policy change makes everything PASS | Only authorized roles edit policies; versioned and audited; changes require review | planned: Phase 4 | Authorization and audit tests |
 | T-24 | Elevation of privilege | Exception abuse (self-approval, no expiry) | Approver differs from requester; mandatory expiry and justification | planned: roadmap 4.4 | Exception workflow tests |
-| T-25 | Tampering | Malicious dependency in AegisFlow's own build | Dependency scanning, lockfiles, SBOM, provenance attestation | planned: roadmap 1.3, supply chain | CI checks |
-| T-26 | Elevation of privilege | Compromised third-party GitHub Action | Pin actions to full commit SHAs, minimal workflow permissions, OIDC instead of long-lived keys | planned: roadmap 1.3 | CI review, workflow linter |
+| T-25 | Tampering | Malicious dependency in AegisFlow's own build | GitHub Dependency Review blocks introduced critical vulnerabilities; Gradle dependency graph and Dependabot alerts/security updates improve visibility and remediation; SBOM and provenance remain planned | partially built: roadmap 1.3 | Verify submitted graph, Dependency Review results, Dependabot alerts and required gate |
+| T-26 | Elevation of privilege | Compromised third-party GitHub Action | Full-SHA action pins, least-privilege workflow permissions and Dependabot action updates; OIDC for future external credentials remains planned | partially built: roadmap 1.3; workload OIDC remains roadmap 2.1 | Audit workflow refs, permissions, CI runs and ruleset configuration |
 | T-27 | Tampering | A pipeline ignores the decision and releases anyway | Make the AegisFlow check a required status in branch protection; deploy only attested artifacts | planned: Phase 5, 10 | Documented control, demo pipeline |
 
 ## 4. Residual risks and limits
